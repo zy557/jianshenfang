@@ -1,0 +1,41 @@
+@import '../../../../style/project/base/admin.wxss';
+
+page {
+	background-color: #f8f8f8;
+}
+
+/* 选中项目的高亮样式 */
+.cur {
+	background-color: #e3f2fd !important;
+	border-left: 6rpx solid #1976d2;
+}
+
+.comm-list.menu .item {
+	position: relative;
+	display: flex;
+	padding: 0 30rpx;
+	min-height: 100rpx;
+	background-color: var(--white);
+	justify-content: space-between;
+	align-items: center;
+}
+
+.comm-list.menu .item:last-child:after {
+	border: none;
+}
+
+.comm-list.menu .item:after {
+	position: absolute;
+	top: 0;
+	left: 0;
+	box-sizing: border-box;
+	width: 200%;
+	height: 200%;
+	border-bottom: 1rpx solid #ddd;
+	border-radius: inherit;
+	content: " ";
+	transform: scale(.5);
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+

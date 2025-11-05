@@ -16,6 +16,7 @@ const config = require('../../config/config.js');
 const PassportService = require('../service/passport_service.js');
 const cloudBase = require('../../framework/cloud/cloud_base.js');
 const UserModel = require('../model/user_model.js');
+const CoachModel = require('../model/coach_model.js');
 
 class MeetService extends BaseService {
 
@@ -373,11 +374,60 @@ class MeetService extends BaseService {
 					}
 				}
 
+				// 如果时段有教练ID,获取教练名称
+				if (timeNode.coachId && !timeNode.error) {
+					let coach = await CoachModel.getOne({
+						COACH_MINI_OPENID: timeNode.coachId
+					}, 'COACH_NAME,COACH_MOBILE');
+					if (coach) {
+						timeNode.coachName = coach.COACH_NAME || coach.COACH_MOBILE;
+					}
+				}
+
 				getTimes.push(timeNode);
 			}
 			dayNode.times = getTimes;
 
 			getDaysSet.push(dayNode);
+		}
+
+		// 如果是教练预约(typeId=1),获取教练信息
+		let coachInfo = null;
+		if (meet.MEET_TYPE_ID == '1') {
+			// 从时段中获取教练ID
+			for (let k in getDaysSet) {
+				let dayNode = getDaysSet[k];
+				for (let j in dayNode.times) {
+					let timeNode = dayNode.times[j];
+					if (timeNode.coachId) {
+						let coach = await CoachModel.getOne({
+							COACH_MINI_OPENID: timeNode.coachId
+						}, 'COACH_NAME,COACH_MOBILE,COACH_GENDER,COACH_DESC');
+						if (coach) {
+							coachInfo = {
+								coachId: timeNode.coachId,
+								coachName: coach.COACH_NAME || coach.COACH_MOBILE,
+								coachMobile: coach.COACH_MOBILE,
+								coachGender: coach.COACH_GENDER,
+								coachDesc: coach.COACH_DESC || []
+							};
+							break;
+						}
+					}
+				}
+				if (coachInfo) break;
+			}
+		}
+
+		// 如果是项目预约(typeId=2),获取绑定的教练列表
+		let projectCoaches = [];
+		if (meet.MEET_TYPE_ID == '2') {
+			// 获取绑定该项目的教练
+			let coaches = await CoachModel.getAll({
+				COACH_PROJECT_IDS: ['in', [meetId]],
+				COACH_STATUS: 1
+			}, 'COACH_MINI_OPENID,COACH_NAME,COACH_MOBILE');
+			projectCoaches = coaches || [];
 		}
 
 		// 只返回需要的字段
@@ -387,7 +437,11 @@ class MeetService extends BaseService {
 		ret.MEET_IS_SHOW_LIMIT = meet.MEET_IS_SHOW_LIMIT;
 		ret.MEET_TITLE = meet.MEET_TITLE;
 		ret.MEET_CONTENT = meet.MEET_CONTENT;
-
+		ret.MEET_TYPE_ID = meet.MEET_TYPE_ID;
+		ret.MEET_TYPE_NAME = meet.MEET_TYPE_NAME;
+		ret.MEET_ADDRESS = meet.MEET_ADDRESS || '';
+		ret.COACH_INFO = coachInfo;
+		ret.PROJECT_COACHES = projectCoaches;
 
 		return ret;
 	}
@@ -536,7 +590,7 @@ class MeetService extends BaseService {
 			'MEET_ADD_TIME': 'desc'
 		};
 
-		let fields = 'MEET_TITLE,MEET_DAYS_SET,MEET_STYLE_SET';
+		let fields = 'MEET_TITLE,MEET_DAYS_SET,MEET_STYLE_SET,MEET_TYPE_ID,MEET_TYPE_NAME';
 
 		let list = await MeetModel.getAll(where, fields, orderBy);
 
@@ -547,11 +601,26 @@ class MeetService extends BaseService {
 
 			if (usefulTimes.length == 0) continue;
 
+			// 获取时段中的教练信息
+			let coachInfo = null;
+			for (let t in usefulTimes) {
+				if (usefulTimes[t].coachId && usefulTimes[t].coachName) {
+					coachInfo = {
+						coachId: usefulTimes[t].coachId,
+						coachName: usefulTimes[t].coachName
+					};
+					break;
+				}
+			}
+
 			let node = {};
 			node.timeDesc = usefulTimes.length > 1 ? usefulTimes.length + '个时段' : usefulTimes[0].start;
 			node.title = list[k].MEET_TITLE;
 			node.pic = list[k].MEET_STYLE_SET.pic;
 			node._id = list[k]._id;
+			node.typeId = list[k].MEET_TYPE_ID;
+			node.typeName = list[k].MEET_TYPE_NAME;
+			node.coachInfo = coachInfo;
 			retList.push(node);
 
 		}

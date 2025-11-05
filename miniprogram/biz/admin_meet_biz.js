@@ -19,6 +19,8 @@ const TIME_NODE = {
 	limit: 50, //人数限制
 	isLimit: false,
 	status: 1,
+	coachId: '', //教练ID
+	coachName: '', //教练名称
 	stat: { //统计数据 
 		succCnt: 0,
 		cancelCnt: 0,
@@ -516,6 +518,7 @@ AdminMeetBiz.CHECK_FORM = {
 	isShowLimit: 'formIsShowLimit|must|int|in:0,1|name=是否显示可预约人数',
 
 	formSet: 'formFormSet|must|array|name=用户资料设置',
+	address: 'formAddress|string|max:100|name=地点/地址',
 };
 
 

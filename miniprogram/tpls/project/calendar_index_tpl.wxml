@@ -20,6 +20,12 @@
 				</block>
 				<view class="title text-cut">{{item.title}}</view>
 				<view class="time"><text class="icon-time margin-right-xxs"></text>{{item.timeDesc}}</view>
+				<view wx:if="{{item.coachInfo}}" class="coach-info text-grey text-normal margin-top-xs">
+					<text class="icon-profilefill margin-right-xxs"></text>教练: {{item.coachInfo.coachName}}
+				</view>
+				<view class="type-tag text-normal margin-top-xs">
+					<text class="tag {{item.typeId=='1'?'tag-coach':'tag-project'}}">{{item.typeName}}</text>
+				</view>
 			</view>
 
 		</view>

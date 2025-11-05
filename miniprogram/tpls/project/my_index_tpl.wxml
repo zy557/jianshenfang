@@ -12,6 +12,7 @@
 					<view class="name text-cut">{{user?user.USER_NAME:'欢迎回来~~~'}}</view>
 					<view class="desc">
 						<view class="text-cut">{{user?'修改个人资料':'马上注册，使用更多功能'}}</view>
+						<view wx:if="{{user}}" class="text-cut" style="margin-top:10rpx;">课时：{{user.USER_CLASS_HOUR || 0}}</view>
 					</view>
 				</view> 
 			</view>

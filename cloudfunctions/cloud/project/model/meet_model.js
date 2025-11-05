@@ -43,6 +43,7 @@ MeetModel.DB_STRUCTURE = {
 
 	MEET_FORM_SET: 'array|true|default=[]|comment=表单字段设置',
 
+	MEET_ADDRESS: 'string|false|comment=地点/地址',
 
 	MEET_STATUS: 'int|true|default=1|comment=状态 0=未启用,1=使用中,9=停止预约,10=已关闭',
 	MEET_ORDER: 'int|true|default=9999',

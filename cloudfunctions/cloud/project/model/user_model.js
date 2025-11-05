@@ -20,11 +20,13 @@ UserModel.DB_STRUCTURE = {
 
 	USER_NAME: 'string|false|comment=用户姓名',
 	USER_MOBILE: 'string|false|comment=联系电话',
+	USER_GENDER: 'int|false|comment=性别 0=女,1=男',
 
 	USER_WORK: 'string|false|comment=所在单位',
 	USER_CITY: 'string|false|comment=所在城市',
 	USER_TRADE: 'string|false|comment=职业领域',
 
+	USER_CLASS_HOUR: 'int|true|default=0|comment=课时',
 
 	USER_LOGIN_CNT: 'int|true|default=0|comment=登陆次数',
 	USER_LOGIN_TIME: 'int|false|comment=最近登录时间',

@@ -96,6 +96,29 @@ class AdminUserController extends BaseAdminController {
 		this.log('删除了客户「' + name + '」', LogModel.TYPE.USER);
 
 	}
+
+	/** 添加课时 */
+	async addClassHour() {
+		await this.isAdmin();
+
+		// 数据校验
+		let rules = {
+			id: 'required|id',
+			classHour: 'required|int|name=课时',
+		};
+
+		// 取得数据
+		let input = this.validateData(rules);
+
+		let name = await this.getNameBeforeLog('user', input.id);
+
+		let service = new AdminUserService();
+		let result = await service.addClassHour(input.id, input.classHour);
+
+		this.log('为用户「' + name + '」添加了' + input.classHour + '课时', LogModel.TYPE.USER);
+
+		return result;
+	}
 }
 
 module.exports = AdminUserController;

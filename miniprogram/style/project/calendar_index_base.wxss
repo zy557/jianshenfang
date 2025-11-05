@@ -27,14 +27,16 @@ page {
 .main .list .item {
 	width: 100%;
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	height: 100rpx;
-	padding: 0 30rpx 0 0;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: flex-start;
+	min-height: 100rpx;
+	padding: 20rpx 30rpx 20rpx 0;
 	background-color: #fff;
 	margin-bottom: 30rpx;
 	border-radius: 10rpx;
 	overflow: hidden;
+	position: relative;
 }
 
 .main .list .item .left {
@@ -58,13 +60,45 @@ page {
 	font-weight: bold;
 	color: #333;
 	margin-left: 20rpx;
+	width: 100%;
+	margin-bottom: 10rpx;
 }
 
 .main .list .item .time {
-	width: 140rpx;
+	position: absolute;
+	top: 20rpx;
+	right: 30rpx;
+	width: auto;
 	text-align: right;
 	font-size: 26rpx;
 	color: #999;
+}
+
+.main .list .item .coach-info {
+	font-size: 24rpx;
+	color: #999;
+	margin-top: 5rpx;
+}
+
+.main .list .item .type-tag {
+	margin-top: 5rpx;
+}
+
+.main .list .item .type-tag .tag {
+	display: inline-block;
+	padding: 4rpx 12rpx;
+	border-radius: 4rpx;
+	font-size: 22rpx;
+}
+
+.main .list .item .type-tag .tag-coach {
+	background-color: #e8f4ff;
+	color: #1F6ED4;
+}
+
+.main .list .item .type-tag .tag-project {
+	background-color: #fff4e8;
+	color: #ff9500;
 }
 
 .main .list .no-project {

@@ -21,17 +21,23 @@
 					<view bindtap="bindTimeAddTap" data-idx="{{index}}" wx:if="{{item.times.length==0}}" class="time-line text-orange time-line-hint"><text class="icon-info margin-right-xs"></text>尚未添加时段，请设置</view>
 					<view class="time-line" wx:for="{{item.times}}" wx:key="key1" wx:for-item="timesItem" wx:for-index="timesIndex">
 						<text wx:if="{{timesItem.stat.succCnt||timesItem.stat.waitCheckCnt}}" class="x-lock icon-profilefill text-grey margin-right-xs"></text>
-						<cmpt-picker disabled="{{timesItem.stat.succCnt||timesItem.stat.waitCheckCnt}}" disabledHint="该时段已有用户预约/预约待审核，处于锁定状态，不可更改起止时间点（上限人数可更改）" steps="2" isSlot="{{true}}" sourceData="{{daysTimeOptions}}" bind:select="bindDaysTimeStartCmpt" itemMulti="{{[tools.split(timesItem.start,':')[0],  tools.split(timesItem.start,':')[1]]}}" data-idx="{{index}}" data-timesidx="{{timesIndex}}">
-							<view class="clock box">{{timesItem.start}} <text class="icon-right text-arrow"></text>
-							</view>
-						</cmpt-picker>
+						<picker mode="multiSelector" range="{{daysTimeOptions}}" range-key="label" value="{{timesItem.startValue}}" disabled="{{timesItem.stat.succCnt||timesItem.stat.waitCheckCnt}}" bindchange="bindDaysTimeStartChange" data-idx="{{index}}" data-timesidx="{{timesIndex}}">
+							<view class="clock box">{{timesItem.start}} <text class="icon-right text-arrow"></text></view>
+						</picker>
 						<view class="clock-line">～</view>
-						<cmpt-picker disabled="{{timesItem.stat.succCnt||timesItem.stat.waitCheckCnt}}" disabledHint="该时段已有用户预约/预约待审核，处于锁定状态，不可更改起止时间点（上限人数可更改）" steps="2" isSlot="{{true}}" sourceData="{{daysTimeOptions}}" bind:select="bindDaysTimeEndCmpt" itemMulti="{{[tools.split(timesItem.end,':')[0], tools.split(timesItem.end,':')[1]]}}" data-idx="{{index}}" data-timesidx="{{timesIndex}}">
+						<picker mode="multiSelector" range="{{daysTimeOptions}}" range-key="label" value="{{timesItem.endValue}}" disabled="{{timesItem.stat.succCnt||timesItem.stat.waitCheckCnt}}" bindchange="bindDaysTimeEndChange" data-idx="{{index}}" data-timesidx="{{timesIndex}}">
 							<view class="clock box">{{timesItem.end}} <text class="icon-right text-arrow"></text></view>
-						</cmpt-picker>
+						</picker>
 
 
 						<view class="limit box" bindtap="bindShowTimeLimitModalTap" data-idx="{{index}}" data-timesidx="{{timesIndex}}">{{!timesItem.isLimit?'不限人数':timesItem.limit+'人'}}<text class="icon-right"></text></view>
+						
+						<view class="coach box" bindtap="bindShowCoachPickerModalTap" data-idx="{{index}}" data-timesidx="{{timesIndex}}">
+							<text wx:if="{{timesItem.coachName}}">{{timesItem.coachName}}</text>
+							<text wx:else class="text-grey">教练</text>
+							<text class="icon-right text-arrow"></text>
+						</view>
+						
 						<view class="box close" bindtap="bindTimeDelTap" data-idx="{{index}}" data-timesidx="{{timesIndex}}" data-mark="{{timesItem.mark}}">
 							<text class="icon-delete"></text>
 						</view>
@@ -88,6 +94,19 @@
 
 		<view class="form-group">
 			<input maxlength="20" placeholder="请输入模板名称" model:value="{{formTempName}}" class="input-temp"></input>
+		</view>
+	</cmpt-modal>
+
+	<cmpt-modal wx:if="{{curCoachPickerModalShow}}" model:show="{{curCoachPickerModalShow}}" type="dialog" title="选择教练" bind:click="bindCoachPickerCmpt" class="modal-form">
+		<view wx:if="{{curTimesIdx>-1}}" class="modal-desc text-admin">{{days[curIdx].day}} {{days[curIdx].times[curTimesIdx].start}}～{{days[curIdx].times[curTimesIdx].end}}
+			分配教练</view>
+		
+		<view class="form-group">
+			<picker mode="selector" range="{{coachOptions}}" range-key="label" value="{{curCoachIndex}}" bindchange="bindCoachChange">
+				<view class="picker-select">
+					{{curCoachName || '请选择教练'}}
+				</view>
+			</picker>
 		</view>
 	</cmpt-modal>
 

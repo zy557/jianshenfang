@@ -1,9 +1,9 @@
  module.exports = {
  	//### 环境相关 
- 	CLOUD_ID: 'dev-5gf0o85o226fad1d', //你的云环境id 
+ 	CLOUD_ID: 'cloud1-8gqy02275761ccdf', //你的云环境id 
 
  	// #### 版本信息 
- 	VER: 'build 2022.02',
+ 	VER: 'build 2025.09',
  	COMPANY: '联系作者',
 
  	// #### 系统参数

@@ -1,0 +1,55 @@
+<template name="myEditTpl">
+	<view wx:if="{{isLoad===null}}" class="margin-top load notexist text-l load-project"></view>
+	<view wx:if="{{isLoad===false}}" class="margin-top load loading text-l load-project"></view>
+
+	<view wx:if="{{isLoad}}" class="main padding-project">
+		<view class="form-box shadow-project">
+			<view class="form-group">
+				<view class="title ">*姓名</view>
+				<input placeholder="填写您的姓名" placeholder-class="phc" value="{{formName}}" bindinput="bindInputChange" data-field="formName" maxlength="20"></input>
+			</view>
+			<view wx:if="{{formNameFocus}}" class="hint-desc error">{{formNameFocus}}</view>
+
+			<view class="form-group">
+				<view class="title ">*手机</view> 
+				<input placeholder="填写您的手机号码" placeholder-class="phc" value="{{formMobile}}" bindinput="bindInputChange" data-field="formMobile" maxlength="11"></input>
+				<!--<view class="mobile">{{formMobile||'未填写'}}</view>
+				<button open-type="getPhoneNumber" bindgetphonenumber="bindGetPhoneNumber" class="btn bg-project light"><text wx:if="{{!formMobile}}">一键填写手机号</text><text wx:else>一键修改手机号</text></button>-->
+			</view>
+			<view wx:if="{{formMobileFocus}}" class="hint-desc error">{{formMobileFocus}}</view>
+
+			<view class="form-group">
+				<view class="title">*性别</view>
+				<cmpt-picker mark="gender" style="flex:1" model:item="{{formGender}}" bind:select="bindPickerSelect" data-mark="gender" sourceDataStr="0=女,1=男" />
+			</view>
+			<view wx:if="{{formGenderFocus}}" class="hint-desc error">{{formGenderFocus}}</view>
+
+			<view class="form-group"></view>
+				<view class="title">*身份</view>
+				<cmpt-picker mark="role" style="flex:1" model:item="{{formRole}}" bind:select="bindPickerSelect" data-mark="role" sourceDataStr="1=用户,2=教练员" />
+			</view>
+			<view wx:if="{{formRoleFocus}}" class="hint-desc error">{{formRoleFocus}}</view>
+
+			<view class="form-group">
+				<view class="title">所在城市</view>
+				<input placeholder="填写您的所在城市" placeholder-class="phc" value="{{formCity}}" bindinput="bindInputChange" data-field="formCity" maxlength="100"></input>
+			</view>
+			<view wx:if="{{formCityFocus}}" class="hint-desc error">{{formCityFocus}}</view>
+
+			<view class="form-group">
+				<view class="title">所在单位</view>
+				<input placeholder="填写您的所在单位" placeholder-class="phc" value="{{formWork}}" bindinput="bindInputChange" data-field="formWork" maxlength="100"></input>
+			</view>
+			<view wx:if="{{formWorkFocus}}" class="hint-desc error">{{formWorkFocus}}</view>
+
+			<view class="form-group">
+				<view class="title">行业领域</view>
+				<input placeholder="填写您的行业领域" placeholder-class="phc" value="{{formTrade}}" bindinput="bindInputChange" data-field="formTrade" maxlength="100"></input>
+			</view>
+			<view wx:if="{{formTradeFocus}}" class="hint-desc error">{{formTradeFocus}}</view>
+
+		</view>
+
+		<button bindtap="bindSubmitTap" class="btn-base btn-project">提交</button>
+	</view>
+</template>

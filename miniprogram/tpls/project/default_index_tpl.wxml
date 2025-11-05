@@ -5,12 +5,12 @@
 		</view>
 		<view class="down">
 			<view class="menu card-project shadow-project">
-				<view bindtap="url" data-url="../../news/index/news_index?id={{item.val}}" class="item" wx:for="{{skin.newsCateArr}}" wx:key="key">
+				<!-- <view bindtap="url" data-url="../../news/index/news_index?id={{item.val}}" class="item" wx:for="{{skin.newsCateArr}}" wx:key="key">
 					<view class="item-inner">
 						<view class="img"><image src="../../skin/images/menu/news_{{item.val}}.png" /></view>
 						<view class="title">{{item.label}}</view>
 					</view>
-				</view>
+				</view> -->
 
 				<view bindtap="url" data-url="../../meet/index/meet_index?id={{item.val}}" class="item" wx:for="{{skin.meetTypeArr}}" wx:key="key">
 					<view class="item-inner">

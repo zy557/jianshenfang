@@ -106,6 +106,53 @@ Page({
 		}
 	},
 
+	bindAddClassHourTap: async function (e) {
+		if (!AdminBiz.isAdmin(this)) return;
+		let id = pageHelper.dataset(e, 'id');
+
+		let that = this;
+		wx.showModal({
+			title: '添加课时',
+			editable: true,
+			placeholderText: '请输入要添加的课时数',
+			success: async function (res) {
+				if (res.confirm && res.content) {
+					let classHour = parseInt(res.content);
+					if (isNaN(classHour) || classHour <= 0) {
+						pageHelper.showModal('请输入有效的课时数');
+						return;
+					}
+
+					let params = {
+						id,
+						classHour
+					}
+					try {
+						let opts = {
+							title: '添加中'
+						}
+						await cloudHelper.callCloudSumbit('admin/user_add_class_hour', params, opts).then(res => {
+							// 更新列表中的课时
+							let list = that.data.dataList.list;
+							for (let i = 0; i < list.length; i++) {
+								if (list[i].USER_MINI_OPENID == id) {
+									list[i].USER_CLASS_HOUR = res.data.newHour;
+									break;
+								}
+							}
+							that.setData({
+								dataList: that.data.dataList
+							});
+							pageHelper.showSuccToast('添加成功');
+						});
+					} catch (e) {
+						console.log(e);
+					}
+				}
+			}
+		});
+	},
+
 	_getSearchMenu: async function () {
 
 		let sortItems = [];

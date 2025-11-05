@@ -1,0 +1,123 @@
+const AdminBiz = require('../../../../biz/admin_biz.js');
+const pageHelper = require('../../../../helper/page_helper.js');
+const cloudHelper = require('../../../../helper/cloud_helper.js');
+
+Page({
+
+	/**
+	 * 页面的初始数据
+	 */
+	data: {
+		id: '',
+		coachName: '',
+		projectList: [],
+		selectedProjectIds: []
+	},
+
+	/**
+	 * 生命周期函数--监听页面加载
+	 */
+	onLoad: async function (options) {
+		if (!AdminBiz.isAdmin(this)) return;
+
+		let id = options.id;
+		if (!id) {
+			pageHelper.showModal('参数错误');
+			setTimeout(() => {
+				wx.navigateBack();
+			}, 1500);
+			return;
+		}
+
+		this.setData({
+			id
+		});
+
+		await this._loadCoachDetail();
+		await this._loadProjectList();
+	},
+
+	_loadCoachDetail: async function () {
+		try {
+			let params = {
+				id: this.data.id
+			};
+			let opts = {
+				title: '加载中'
+			};
+			let res = await cloudHelper.callCloudData('admin/coach_detail', params, opts);
+			if (res && res.data) {
+				let coach = res.data;
+				// 确保 selectedProjectIds 是字符串数组
+				let selectedIds = (coach.COACH_PROJECT_IDS || []).map(id => String(id));
+				this.setData({
+					coachName: coach.COACH_NAME || '教练',
+					selectedProjectIds: selectedIds
+				});
+			}
+		} catch (e) {
+			console.error(e);
+		}
+	},
+
+	_loadProjectList: async function () {
+		try {
+			let params = {
+				page: 1,
+				size: 1000,
+				sortType: 'typeId',
+				sortVal: '2' // 2=项目预约
+			};
+			let opts = {
+				title: '加载中'
+			};
+			let res = await cloudHelper.callCloudData('admin/meet_list', params, opts);
+			console.log('项目列表数据:', res);
+			if (res && res.list) {
+				this.setData({
+					projectList: res.list
+				});
+			} else {
+				console.log('没有项目数据');
+				this.setData({
+					projectList: []
+				});
+			}
+		} catch (e) {
+			console.error('加载项目列表失败:', e);
+		}
+	},
+
+	bindProjectChange: function (e) {
+		let selectedProjectIds = e.detail.value || [];
+		this.setData({
+			selectedProjectIds: selectedProjectIds
+		});
+	},
+
+	bindSubmitTap: async function () {
+		if (!AdminBiz.isAdmin(this)) return;
+
+		try {
+			let params = {
+				id: this.data.id,
+				projectIds: this.data.selectedProjectIds || []
+			};
+			let opts = {
+				title: '保存中'
+			};
+			await cloudHelper.callCloudSumbit('admin/coach_bind_projects', params, opts).then(res => {
+				pageHelper.showSuccToast('保存成功', 1500, () => {
+					wx.navigateBack();
+				});
+			});
+		} catch (e) {
+			console.error(e);
+		}
+	},
+
+	url: function (e) {
+		pageHelper.url(e, this);
+	}
+
+})

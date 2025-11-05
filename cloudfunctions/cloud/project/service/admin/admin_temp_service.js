@@ -1,6 +1,6 @@
 /**
  * Notes: 预约后台管理
- * Ver : CCMiniCloud Framework 2.0.1 ALL RIGHTS RESERVED BY cclinux@qq.com
+ * Ver : CCMiniCloud Framework 2.0.1 ALL RIGHTS RESERVED BY cclinux0730 (wechat)
  * Date: 2021-12-08 07:48:00 
  */
 
@@ -14,7 +14,22 @@ class AdminTempService extends BaseAdminService {
 		name,
 		times,
 	}) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+
+		// 重复性判断
+		let where = {
+			TEMP_NAME: name,
+		}
+		if (await TempModel.count(where))
+			this.AppError('该模板标题已经存在');
+
+		// 赋值 
+		let data = {};
+		data.TEMP_NAME = name;
+		data.TEMP_TIMES = times;
+
+		let id = await TempModel.insert(data);
+
+		return id;
 	}
 
 	/**更新数据 */
@@ -23,13 +38,27 @@ class AdminTempService extends BaseAdminService {
 		limit,
 		isLimit
 	}) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+
+
+		// 赋值 
+		let data = {};
+		data['TEMP_TIMES.$[].limit'] = limit;
+		data['TEMP_TIMES.$[].isLimit'] = isLimit;
+
+		await TempModel.edit(id, data);
+
+		return await this.getTempList();
 	}
 
 
 	/**删除数据 */
 	async delTemp(id) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		let where = {
+			_id: id
+		}
+
+		await TempModel.del(where);
+		return;
 	}
 
 

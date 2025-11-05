@@ -21,6 +21,8 @@ Page({
 		lastHasDays: [], //超时有数据(full)
 		hasJoinDays: [], //未超时有预约
 
+		coachList: [], //绑定该项目的教练列表
+
 		days: [
 			/*{
 						day: '2021-12-11',
@@ -52,6 +54,10 @@ Page({
 		curTimeIsLimit: false, // 当前操作是否限制人数
 		curTimeLimit: 50, // 当前时段人数限制
 
+		curCoachPickerModalShow: false, // 教练选择模态框
+		curCoachIndex: 0, // 当前选择的教练索引
+		curCoachName: '', // 当前选择的教练名称
+
 		saveTempModalShow: false,
 		formTempName: '',
 
@@ -68,6 +74,7 @@ Page({
 		let parent = pageHelper.getPrevPage(2);
 		if (parent) {
 			let formDaysSet = parent.data.formDaysSet;
+			let meetId = parent.data.id;
 
 			let days = [];
 			let lastHasDays = [];
@@ -78,7 +85,15 @@ Page({
 				if (formDaysSet[k].day < now)
 					lastHasDays.push(formDaysSet[k]);
 				else {
-					days.push(formDaysSet[k]);
+					// 为每个时段添加 picker 索引值
+					let dayItem = formDaysSet[k];
+					if (dayItem.times && dayItem.times.length > 0) {
+						for (let i = 0; i < dayItem.times.length; i++) {
+							dayItem.times[i].startValue = this._getTimeIndex(dayItem.times[i].start);
+							dayItem.times[i].endValue = this._getTimeIndex(dayItem.times[i].end);
+						}
+					}
+					days.push(dayItem);
 					if (this._checkHasJoinCnt(formDaysSet[k].times))
 						hasJoinDays.push(formDaysSet[k].day);
 				}
@@ -88,10 +103,46 @@ Page({
 				hasDays: dataHelper.getArrByKey(lastHasDays, 'day'),
 				lastHasDays,
 				hasJoinDays,
-				days
+				days,
+				meetId
 			});
 			this._syncCalData();
 
+			// 加载该项目的教练列表
+			if (meetId) {
+				await this._loadCoachList(meetId);
+			}
+		}
+	},
+
+	_loadCoachList: async function (meetId) {
+		try {
+			let params = {
+				projectId: meetId
+			};
+			let opts = {
+				title: 'bar'
+			};
+			let res = await cloudHelper.callCloudData('admin/coach_list_by_project', params, opts);
+			console.log('教练列表数据:', res);
+			if (res) {
+				let coachList = res || [];
+				// 转换为选择器需要的格式
+				let coachOptions = [];
+
+				for (let i = 0; i < coachList.length; i++) {
+					coachOptions.push({
+						label: coachList[i].COACH_NAME || coachList[i].COACH_MOBILE,
+						value: coachList[i].COACH_MINI_OPENID
+					});
+				}
+				this.setData({
+					coachList: coachList,
+					coachOptions: coachOptions
+				});
+			}
+		} catch (e) {
+			console.error(e);
 		}
 	},
 
@@ -164,7 +215,11 @@ Page({
 
 		if (days[idx].times.length >= 20) return pageHelper.showModal('最多可以添加20个时段');
 
-		days[idx].times.push(AdminMeetBiz.getNewTimeNode(days[idx].day));
+		let newNode = AdminMeetBiz.getNewTimeNode(days[idx].day);
+		// 为新时段添加 picker 索引值
+		newNode.startValue = this._getTimeIndex(newNode.start);
+		newNode.endValue = this._getTimeIndex(newNode.end);
+		days[idx].times.push(newNode);
 
 		this.setData({
 			days
@@ -254,33 +309,84 @@ Page({
 
 	},
 
-	bindDaysTimeStartCmpt: function (e) {
-		let start = e.detail.join(':');
+	// 将时间字符串转换为 picker 索引值
+	_getTimeIndex: function (timeStr) {
+		let [hour, minute] = timeStr.split(':');
+		let daysTimeOptions = this.data.daysTimeOptions;
+		if (!daysTimeOptions || daysTimeOptions.length < 2) return [0, 0];
+		
+		let hourIndex = 0;
+		let minuteIndex = 0;
+		
+		// 查找小时索引
+		for (let i = 0; i < daysTimeOptions[0].length; i++) {
+			if (daysTimeOptions[0][i].val == hour) {
+				hourIndex = i;
+				break;
+			}
+		}
+		
+		// 查找分钟索引
+		for (let i = 0; i < daysTimeOptions[1].length; i++) {
+			if (daysTimeOptions[1][i].val == minute) {
+				minuteIndex = i;
+				break;
+			}
+		}
+		
+		return [hourIndex, minuteIndex];
+	},
+
+	// 将 picker 索引值转换为时间字符串
+	_getTimeFromIndex: function (indices) {
+		let daysTimeOptions = this.data.daysTimeOptions;
+		if (!daysTimeOptions || daysTimeOptions.length < 2) return '00:00';
+		
+		let hour = daysTimeOptions[0][indices[0]] ? daysTimeOptions[0][indices[0]].val : '00';
+		let minute = daysTimeOptions[1][indices[1]] ? daysTimeOptions[1][indices[1]].val : '00';
+		
+		return hour + ':' + minute;
+	},
+
+	bindDaysTimeStartChange: function (e) {
+		let indices = e.detail.value;
 		let idx = pageHelper.dataset(e, 'idx');
 		let timesIdx = pageHelper.dataset(e, 'timesidx');
-
+		
+		let start = this._getTimeFromIndex(indices);
 		let days = this.data.days;
-
+		
 		let end = days[idx].times[timesIdx].end;
-		if (start >= end) return pageHelper.showModal('开始时间不能大于等于结束时间');
-
+		if (start >= end) {
+			pageHelper.showModal('开始时间不能大于等于结束时间');
+			return;
+		}
+		
 		days[idx].times[timesIdx].start = start;
+		days[idx].times[timesIdx].startValue = indices;
+		
 		this.setData({
 			days
 		});
 	},
 
-	bindDaysTimeEndCmpt: function (e) {
-		let end = e.detail.join(':');
+	bindDaysTimeEndChange: function (e) {
+		let indices = e.detail.value;
 		let idx = pageHelper.dataset(e, 'idx');
 		let timesIdx = pageHelper.dataset(e, 'timesidx');
-
+		
+		let end = this._getTimeFromIndex(indices);
 		let days = this.data.days;
-
+		
 		let start = days[idx].times[timesIdx].start;
-		if (start >= end) return pageHelper.showModal('开始时间不能大于等于结束时间');
-
+		if (start >= end) {
+			pageHelper.showModal('开始时间不能大于等于结束时间');
+			return;
+		}
+		
 		days[idx].times[timesIdx].end = end;
+		days[idx].times[timesIdx].endValue = indices;
+		
 		this.setData({
 			days
 		});
@@ -385,6 +491,70 @@ Page({
 		}
 	},
 
+	bindShowCoachPickerModalTap: function (e) {
+		let curIdx = pageHelper.dataset(e, 'idx');
+		let curTimesIdx = pageHelper.dataset(e, 'timesidx');
+
+		let days = this.data.days;
+		let node = days[curIdx].times[curTimesIdx];
+		
+		let curCoachId = node.coachId || '';
+		let curCoachName = node.coachName || '';
+		
+		// 查找教练在选项中的索引
+		let coachOptions = this.data.coachOptions || [];
+		let curCoachIndex = 0;
+		for (let i = 0; i < coachOptions.length; i++) {
+			if (coachOptions[i].value == curCoachId) {
+				curCoachIndex = i;
+				break;
+			}
+		}
+
+		this.setData({
+			curIdx,
+			curTimesIdx,
+			curCoachId,
+			curCoachName,
+			curCoachIndex,
+			curCoachPickerModalShow: true
+		});
+	},
+
+	bindCoachChange: function (e) {
+		let index = e.detail.value;
+		let coachOptions = this.data.coachOptions || [];
+		let selectedCoach = coachOptions[index] || {};
+		
+		this.setData({
+			curCoachIndex: index,
+			curCoachId: selectedCoach.value || '',
+			curCoachName: selectedCoach.label || ''
+		});
+	},
+
+	bindCoachPickerCmpt: function (e) {
+		// 模态框确认按钮点击
+		let coachId = this.data.curCoachId || '';
+		let coachName = this.data.curCoachName || '';
+
+		let curIdx = this.data.curIdx;
+		let curTimesIdx = this.data.curTimesIdx;
+		let days = this.data.days;
+
+		if (curTimesIdx >= 0) {
+			let node = days[curIdx].times[curTimesIdx];
+			node.coachId = coachId;
+			node.coachName = coachName;
+			days[curIdx].times[curTimesIdx] = node;
+		}
+
+		this.setData({
+			days,
+			curCoachPickerModalShow: false
+		});
+	},
+
 	_selectTemp: function (e) {
 		let curIdx = pageHelper.dataset(e, 'idx');
 
@@ -431,6 +601,9 @@ Page({
 					node.end = temps[j].end;
 					node.limit = temps[j].limit;
 					node.isLimit = temps[j].isLimit;
+					// 添加 picker 索引值
+					node.startValue = this._getTimeIndex(node.start);
+					node.endValue = this._getTimeIndex(node.end);
 					times.push(node);
 				}
 				days[k].times = times;
@@ -521,7 +694,11 @@ Page({
 			// 节点不存在
 			if (!dayExist) {
 				let dayDesc = timeHelper.fmtDateCHN(clickDays[k]) + ' (' + timeHelper.week(clickDays[k]) + ')';
-				let times = [AdminMeetBiz.getNewTimeNode(clickDays[k])];
+				let newNode = AdminMeetBiz.getNewTimeNode(clickDays[k]);
+				// 添加 picker 索引值
+				newNode.startValue = this._getTimeIndex(newNode.start);
+				newNode.endValue = this._getTimeIndex(newNode.end);
+				let times = [newNode];
 				let node = {
 					day: clickDays[k],
 					dayDesc,

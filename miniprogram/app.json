@@ -42,7 +42,9 @@
 		"pages/admin/setup/contact/admin_setup_contact",
 		"pages/admin/setup/qr/admin_setup_qr",
 		"pages/admin/user/list/admin_user_list",
-		"pages/admin/user/export/admin_user_export"
+		"pages/admin/user/export/admin_user_export",
+		"pages/admin/coach/list/admin_coach_list",
+		"pages/admin/coach/bind/admin_coach_bind"
 
 	],
 	"window": {

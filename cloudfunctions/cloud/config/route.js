@@ -30,6 +30,7 @@ module.exports = {
 	'my/my_join_checkin': 'meet_controller@userSelfCheckin', 
 
 	'test/test': 'test/test_controller@test',
+	'test/add_coaches': 'test/test_controller@addTestCoaches',
 	'test/meet_test_join': 'test/test_meet_controller@testJoin',
 
 	//***########### ADMIN ################## */  
@@ -83,10 +84,17 @@ module.exports = {
 	'admin/user_list': 'admin/admin_user_controller@getUserList',
 	'admin/user_detail': 'admin/admin_user_controller@getUserDetail',
 	'admin/user_del': 'admin/admin_user_controller@delUser#noDemo',  
+	'admin/user_add_class_hour': 'admin/admin_user_controller@addClassHour#noDemo',
 
 	'admin/user_data_get': 'admin/admin_export_controller@userDataGet',
 	'admin/user_data_export': 'admin/admin_export_controller@userDataExport',
 	'admin/user_data_del': 'admin/admin_export_controller@userDataDel#noDemo',
+
+	'admin/coach_list': 'admin/admin_coach_controller@getCoachList',
+	'admin/coach_detail': 'admin/admin_coach_controller@getCoachDetail',
+	'admin/coach_del': 'admin/admin_coach_controller@delCoach#noDemo',  
+	'admin/coach_bind_projects': 'admin/admin_coach_controller@bindProjects#noDemo',
+	'admin/coach_list_by_project': 'admin/admin_coach_controller@getCoachesByProject',
 
 
 }

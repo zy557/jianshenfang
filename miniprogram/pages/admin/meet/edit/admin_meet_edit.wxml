@@ -36,6 +36,12 @@
 			</view>
 			<view wx:if="{{formOrderFocus}}" class="hint-desc error">{{formOrderFocus}}</view>
 
+			<view class="form-group">
+				<view class="title">地点/地址</view>
+				<input placeholder="请输入地点或地址" placeholder-class="phc" model:value="{{formAddress}}" focus="{{formAddressFocus}}" maxlength="100"></input>
+			</view>
+			<view wx:if="{{formAddressFocus}}" class="hint-desc error">{{formAddressFocus}}</view>
+
 		</view>
 
 		<view id="formDaysSet" class="form-box shadow">

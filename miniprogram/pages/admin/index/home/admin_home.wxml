@@ -37,6 +37,8 @@
 		</view>
 		<view class="item" bindtap="url" data-url="../../user/list/admin_user_list"> <text class="icon-peoplefill text-green"></text> <text class="text-black">用户管理</text>
 		</view>
+		<view class="item" bindtap="url" data-url="../../coach/list/admin_coach_list"> <text class="icon-profilefill text-purple"></text> <text class="text-black">教练管理</text>
+		</view>
 		<view class="item" bindtap="url" data-url="../../news/list/admin_news_list"> <text class="icon-newsfill text-darkgreen"></text> <text class="text-black">内容管理</text>
 		</view>
 	</view>

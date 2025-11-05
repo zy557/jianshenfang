@@ -15,8 +15,23 @@
 		<view class="big-box">
 			<block wx:if="{{showMind}}">
 				<view class="article-box padding-project">
+					<!-- 如果是教练预约,显示教练详细介绍 -->
+					<view wx:if="{{meet.MEET_TYPE_ID=='1' && meet.COACH_INFO && meet.COACH_INFO.coachDesc && meet.COACH_INFO.coachDesc.length>0}}" class="article card-project shadow-project margin-top">
+						<view class="coach-title text-bold margin-bottom-s">教练详细介绍</view>
+						<block wx:for="{{meet.COACH_INFO.coachDesc}}" wx:key="key">
+							<view class="content" wx:if="{{item.type=='text'}}">
+								<text user-select="{{true}}">{{item.val}}</text>
+							</view>
+
+							<view class="pics" wx:if="{{item.type=='img'}}">
+								<image bindtap="url" data-type='img' data-url="{{item.val}}" show-menu-by-longpress="{{true}}" class="loading" mode='widthFix' lazy-load="true" src="{{item.val}}">
+								</image>
+							</view>
+						</block>
+					</view>
 				 
 					<view class="article card-project shadow-project margin-top" wx:if="{{meet.MEET_CONTENT && meet.MEET_CONTENT.length>0}}">
+						<view class="coach-title text-bold margin-bottom-s" wx:if="{{meet.MEET_TYPE_ID=='1'}}">{{skin.MEET_NAME}}须知</view>
 						<block wx:for="{{meet.MEET_CONTENT}}" wx:key="key">
 							<view class="content" wx:if="{{item.type=='text'}}">
 								<text user-select="{{true}}">{{item.val}}</text>
@@ -64,13 +79,37 @@
 
 								<view class="item" bindtap="bindJoinTap" data-dayidx="{{index}}" data-timeidx="{{idx}}" wx:for="{{item.times}}" wx:key="key" wx:for-item="itm" wx:for-index="idx">
 									<view class="time-text limit {{itm.error?'error':''}}">
-										<text>{{itm.start}}～{{itm.end}}</text>
+										<text class="time-range">{{itm.start}}～{{itm.end}}</text>
 										<block wx:if="{{!itm.error}}">
 											<text wx:if="{{meet.MEET_IS_SHOW_LIMIT==1&&itm.isLimit}}" class="limit-text">({{itm.stat.succCnt}}<text style="margin:0 5rpx">/</text>{{itm.limit}})</text>
 											<text wx:if="{{meet.MEET_IS_SHOW_LIMIT==1&&!itm.isLimit}}" class='limit-text'>(人数不限)</text>
 											<text wx:if="{{meet.MEET_IS_SHOW_LIMIT==0}}" class='limit-text'>(可预约)</text>
 										</block>
 										<block wx:else><text class="limit-text">({{itm.error}})</text></block>
+									</view>
+									
+									<!-- 显示教练、项目、地点信息 -->
+									<view class="time-info" wx:if="{{!itm.error}}">
+										<!-- 教练信息 -->
+										<view class="info-item" wx:if="{{itm.coachName || (meet.COACH_INFO && meet.COACH_INFO.coachName)}}">
+											<text class="icon-profilefill margin-right-xxs"></text>
+											<text class="label">教练：</text>
+											<text class="value">{{itm.coachName || meet.COACH_INFO.coachName}}</text>
+										</view>
+										
+										<!-- 项目信息 -->
+										<view class="info-item" wx:if="{{meet.MEET_TYPE_NAME}}">
+											<text class="icon-list margin-right-xxs"></text>
+											<text class="label">项目：</text>
+											<text class="value">{{meet.MEET_TITLE}}</text>
+										</view>
+										
+										<!-- 地点信息 -->
+										<view class="info-item" wx:if="{{meet.MEET_ADDRESS}}">
+											<text class="icon-location margin-right-xxs"></text>
+											<text class="label">地点：</text>
+											<text class="value">{{meet.MEET_ADDRESS}}</text>
+										</view>
 									</view>
 
 								</view>

@@ -254,6 +254,7 @@ class AdminMeetController extends BaseAdminController {
 			isShowLimit: 'must|int|in:0,1|name=是否显示可预约人数', 
 
 			formSet: 'must|array|name=用户资料设置',
+			address: 'string|max:100|name=地点/地址',
 		};
 
 		// 取得数据
@@ -304,6 +305,7 @@ class AdminMeetController extends BaseAdminController {
 			isShowLimit: 'must|int|in:0,1|name=是否显示可预约人数', 
 
 			formSet: 'must|array|name=用户资料设置',
+			address: 'string|max:100|name=地点/地址',
 		};
 
 		// 取得数据

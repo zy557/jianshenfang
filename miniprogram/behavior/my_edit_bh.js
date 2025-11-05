@@ -28,11 +28,14 @@ module.exports = Behavior({
 			if (!user) {
 				this.setData({
 					isLoad: true,
+					user: null,
 					formName: '',
 					formMobile: '',
 					formCity: '',
 					formWork: '',
-					formTrade: ''
+					formTrade: '',
+					formGender: '',
+					formRole: ''
 				});
 				wx.setNavigationBarTitle({
 					title: '注册'
@@ -42,11 +45,13 @@ module.exports = Behavior({
 
 			this.setData({ 
 				isLoad: true,
-				formName: user.USER_NAME,
-				formMobile: user.USER_MOBILE,
-				formTrade: user.USER_TRADE,
-				formWork: user.USER_WORK,
-				formCity: user.USER_CITY
+				user: user,
+				formName: user.USER_NAME || user.COACH_NAME,
+				formMobile: user.USER_MOBILE || user.COACH_MOBILE,
+				formTrade: user.USER_TRADE || user.COACH_TRADE,
+				formWork: user.USER_WORK || user.COACH_WORK,
+				formCity: user.USER_CITY || user.COACH_CITY,
+				formGender: user.USER_GENDER !== undefined ? user.USER_GENDER : (user.COACH_GENDER !== undefined ? user.COACH_GENDER : '')
 			})
 		},
 
@@ -154,11 +159,58 @@ module.exports = Behavior({
 		},
 
 
+		bindInputChange: function (e) {
+			// 处理input输入事件，确保数据正确更新
+			let field = e.currentTarget.dataset.field;
+			let value = e.detail.value;
+			console.log('bindInputChange 被调用:', { field, value });
+			if (field) {
+				this.setData({
+					[field]: value
+				}, () => {
+					console.log('数据已更新:', { [field]: value, '当前this.data': this.data });
+				});
+			} else {
+				console.warn('bindInputChange: field 为空', e);
+			}
+		},
+
+		bindPickerSelect: function (e) {
+			// 处理picker选择事件，确保数据正确更新
+			let mark = e.currentTarget.dataset.mark;
+			let val = e.detail;
+			if (mark === 'gender') {
+				this.setData({
+					formGender: val
+				});
+			} else if (mark === 'role') {
+				this.setData({
+					formRole: val
+				});
+			}
+		},
+
 		bindSubmitTap: async function (e) {
 			try {
 				let data = this.data;
+				// 调试：打印当前数据
+				console.log('=== 提交前的完整数据 ===');
+				console.log('this.data:', data);
+				console.log('表单字段:', {
+					formName: data.formName,
+					formMobile: data.formMobile,
+					formGender: data.formGender,
+					formRole: data.formRole,
+					formCity: data.formCity,
+					formWork: data.formWork,
+					formTrade: data.formTrade
+				});
+				
 				let mobile = data.formMobile;
-				if (mobile.length != 11) return pageHelper.showModal('请填写正确的手机号码');
+				if (!mobile || mobile.length != 11) {
+					console.warn('手机号验证失败:', mobile);
+					return pageHelper.showModal('请填写正确的手机号码');
+				}
 
 				let CHECK_FORM = {
 					name: 'formName|must|string|min:1|max:20|name=姓名',
@@ -167,14 +219,50 @@ module.exports = Behavior({
 					work: 'formWork|string|max:100|name=所在单位',
 					trade: 'formTrade|string|max:100|name=行业领域',
 				};
+				
+				// 如果是注册,添加性别和身份校验
+				if (!this.data.user) {
+					CHECK_FORM.gender = 'formGender|must|int|name=性别';
+					CHECK_FORM.role = 'formRole|must|int|name=身份';
+				}
+				
 				// 数据校验 
-				data = validate.check(data, CHECK_FORM, this);
-				if (!data) return;
+				let validatedData = validate.check(data, CHECK_FORM, this);
+				console.log('validatedData:', validatedData);
+				if (!validatedData) return;
 
+				// 组装提交数据 - 使用 this.data 而不是 validatedData，因为 validatedData 的字段名是规则中的 key (如 name, mobile)
+				// 而不是表单字段名 (如 formName, formMobile)
+				let submitData = {
+					formName: (this.data.formName && String(this.data.formName).trim()) || '',
+					formMobile: (this.data.formMobile && String(this.data.formMobile).trim()) || '',
+					formCity: (this.data.formCity && String(this.data.formCity).trim()) || '',
+					formWork: (this.data.formWork && String(this.data.formWork).trim()) || '',
+					formTrade: (this.data.formTrade && String(this.data.formTrade).trim()) || ''
+				};
+				
+				// 如果是注册,添加性别和身份
+				if (!this.data.user) {
+					// 确保转换为数字类型
+					submitData.formGender = this.data.formGender !== undefined && this.data.formGender !== '' ? Number(this.data.formGender) : this.data.formGender;
+					submitData.formRole = this.data.formRole !== undefined && this.data.formRole !== '' ? Number(this.data.formRole) : this.data.formRole;
+				} else {
+					// 如果是编辑,添加性别和身份（如果存在）
+					if (this.data.formGender !== undefined && this.data.formGender !== '') {
+						submitData.formGender = Number(this.data.formGender);
+					}
+					if (this.data.formRole !== undefined && this.data.formRole !== '') {
+						submitData.formRole = Number(this.data.formRole);
+					}
+				}
+
+				// 调试：打印提交的数据
+				console.log('提交的数据:', submitData);
+				
 				let opts = {
 					title: '提交中'
 				}
-				await cloudHelper.callCloudSumbit('passport/edit_base', data, opts).then(res => {
+				await cloudHelper.callCloudSumbit('passport/edit_base', submitData, opts).then(res => {
 					let callback = () => {
 						wx.navigateBack();
 					}

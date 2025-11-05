@@ -62,6 +62,7 @@ Page({
 			formContent: meet.MEET_CONTENT,
 			formOrder: meet.MEET_ORDER,
 			formStyleSet: meet.MEET_STYLE_SET,
+			formAddress: meet.MEET_ADDRESS || '',
 
 			formDaysSet: meet.MEET_DAYS_SET,
 

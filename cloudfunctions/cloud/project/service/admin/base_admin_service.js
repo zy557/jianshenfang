@@ -15,7 +15,8 @@ const AdminModel = require('../../model/admin_model.js');
 const LogModel = require('../../model/log_model.js');
 const MeetModel = require('../../model/meet_model.js');
 const UserModel = require('../../model/user_model.js');
-const NewsModel = require('../../model/news_model.js'); 
+const NewsModel = require('../../model/news_model.js');
+const CoachModel = require('../../model/coach_model.js'); 
 
 class BaseAdminService extends BaseService {
 
@@ -127,6 +128,13 @@ class BaseAdminService extends BaseService {
 					USER_MINI_OPENID: oid
 				}, 'USER_MOBILE');
 				name = user.USER_MOBILE;
+				break;
+			}
+			case 'coach': {
+				let coach = await CoachModel.getOne({
+					COACH_MINI_OPENID: oid
+				}, 'COACH_NAME');
+				name = coach ? (coach.COACH_NAME || coach.COACH_MOBILE) : '';
 				break;
 			}
 		}

@@ -3,7 +3,7 @@ page {
 
 	--projectColor: #131313;
 	--projectColorLight: #3D3D3D;
-	--projectCompareColor: #B8A081;
+	--projectCompareColor: #bdbdbd;
 
 	/*#### 父组件日历颜色定义*/
 	/* 整体颜色 */
@@ -11,7 +11,7 @@ page {
 	/* 加重颜色*/
 	--calendarMainColor: #131313 !important;
 	/* 加重的亮颜色 用于选中日期的数据小圆点 */
-	--calendarLightColor: #B8A081;
+	--calendarLightColor: #000000;
 }
 
 .text-project {

@@ -44,6 +44,12 @@
 					</view>
 
 					<view class="info-item">
+						<view class="title">课时</view>
+						<view class="mao">：</view>
+						<view class="content">{{item.USER_CLASS_HOUR || 0}}</view>
+					</view>
+
+					<view class="info-item">
 						<view class="title">注册</view>
 						<view class="mao">：</view>
 						<view class="content">{{item.USER_ADD_TIME}}</view>
@@ -51,6 +57,7 @@
 
 					<view class="oprt">
 
+						<view bindtap="bindAddClassHourTap" data-id="{{item.USER_MINI_OPENID}}" class="btn  margin-right-s"><text class="icon-add margin-right-xxs text-green"></text>添加课时</view>
 						<view bindtap="bindDelTap" data-id="{{item.USER_MINI_OPENID}}" class="btn  margin-right-s"><text class="icon-delete margin-right-xxs text-orange"></text>删除</view>
 
 					</view>

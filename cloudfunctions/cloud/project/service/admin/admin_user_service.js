@@ -96,8 +96,34 @@ class AdminUserService extends BaseAdminService {
 
 
 	/**删除用户 */
-	async delUser(id) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+	async delUser(userId) {
+    // FIXED
+		let where = {
+			USER_MINI_OPENID: userId,
+		}
+		return await UserModel.del(where)
+	}
+
+	/**添加课时 */
+	async addClassHour(userId, classHour) {
+		let where = {
+			USER_MINI_OPENID: userId,
+		}
+		let user = await UserModel.getOne(where, 'USER_CLASS_HOUR');
+		if (!user) {
+			this.AppError('用户不存在');
+		}
+		let currentHour = user.USER_CLASS_HOUR || 0;
+		let newHour = currentHour + Number(classHour);
+		let data = {
+			USER_CLASS_HOUR: newHour
+		}
+		await UserModel.edit(where, data);
+		return {
+			oldHour: currentHour,
+			addHour: classHour,
+			newHour: newHour
+		}
 	}
 
 }

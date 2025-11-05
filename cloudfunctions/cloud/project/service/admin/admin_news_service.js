@@ -1,6 +1,6 @@
 /**
  * Notes: 资讯后台管理
- * Ver : CCMiniCloud Framework 2.0.1 ALL RIGHTS RESERVED BY cclinux@qq.com
+ * Ver : CCMiniCloud Framework 2.0.1 ALL RIGHTS RESERVED BY cclinux0730 (wechat)
  * Date: 2021-07-11 07:48:00 
  */
 
@@ -12,7 +12,7 @@ const cloudUtil = require('../../../framework/cloud/cloud_util.js');
 
 const NewsModel = require('../../model/news_model.js');
 
-class AdminNewsService extends BaseAdminService {
+class AdminNewsService extends BaseAdminService { 
 
 	/**添加资讯 */
 	async insertNews(adminId, {
@@ -25,12 +25,58 @@ class AdminNewsService extends BaseAdminService {
 		url = '', //外部链接
 
 	}) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+
+
+		// 重复性判断
+		let where = {
+			NEWS_TITLE: title,
+		}
+		if (await NewsModel.count(where))
+			this.AppError('该标题已经存在');
+
+		// 赋值 
+		let data = {};
+		data.NEWS_TYPE = type;
+		data.NEWS_TITLE = title;
+		data.NEWS_CATE_ID = cateId;
+		data.NEWS_CATE_NAME = cateName;
+		data.NEWS_ORDER = order;
+		data.NEWS_DESC = dataUtil.fmtText(desc, 100);
+
+		if (type == 0) {
+			// 内部文章  
+			data.NEWS_URL = '';
+		} else {
+			// 外部链接  
+			data.NEWS_URL = url;
+		}
+
+
+		data.NEWS_ADMIN_ID = adminId;
+
+		let id = await NewsModel.insert(data);
+
+
+		return {
+			id
+		};
 	}
 
 	/**删除资讯数据 */
 	async delNews(id) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		let where = {
+			_id: id
+		}
+
+		// 取出图片数据
+		let news = await NewsModel.getOne(where, 'NEWS_PIC,NEWS_CATE_ID');
+		if (!news) return;
+
+		await NewsModel.del(where);
+
+		// 异步删除图片  
+		cloudUtil.deleteFiles(news.NEWS_PIC);
+
 	}
 
 	/**获取资讯信息 */
@@ -55,7 +101,17 @@ class AdminNewsService extends BaseAdminService {
 		content // 富文本数组
 	}) {
 
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		// 获取数据库里的图片数据
+		let news = await NewsModel.getOne(newsId, 'NEWS_CONTENT');
+
+		// 处理 新旧文件
+		content = await cloudUtil.handlerCloudFilesByRichEditor(news.NEWS_CONTENT, content);
+
+		//更新数据库
+		let data = {
+			NEWS_CONTENT: content
+		};
+		await NewsModel.edit(newsId, data);
 
 	}
 
@@ -68,7 +124,17 @@ class AdminNewsService extends BaseAdminService {
 		imgList // 图片数组
 	}) {
 
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		// 获取数据库里的图片数据
+		let news = await NewsModel.getOne(newsId, 'NEWS_PIC');
+
+		// 处理 新旧文件
+		let picList = await cloudUtil.handlerCloudFiles(news.NEWS_PIC, imgList);
+
+		//更新数据库
+		let data = {
+			NEWS_PIC: picList
+		};
+		await NewsModel.edit(newsId, data);
 
 	}
 
@@ -85,7 +151,33 @@ class AdminNewsService extends BaseAdminService {
 		url = '', //外部链接
 	}) {
 
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		// 重复性判断
+		let where = {
+			NEWS_TITLE: title,
+			_id: ['<>', id]
+		}
+		if (await NewsModel.count(where))
+			this.AppError('该标题已经存在');
+
+		// 赋值 
+		let data = {};
+		data.NEWS_TYPE = type;
+		data.NEWS_TITLE = title;
+		data.NEWS_CATE_ID = cateId;
+		data.NEWS_CATE_NAME = cateName;
+		data.NEWS_ORDER = order;
+		data.NEWS_DESC = dataUtil.fmtText(desc, 100);
+
+		if (type == 0) {
+			// 内部文章 
+			data.NEWS_URL = '';
+		} else {
+			// 外部链接  
+			data.NEWS_URL = url;
+		}
+
+
+		await NewsModel.edit(id, data);
 	}
 
 	/**取得资讯分页列表 */
@@ -151,12 +243,22 @@ class AdminNewsService extends BaseAdminService {
 
 	/**修改资讯状态 */
 	async statusNews(id, status) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		let data = {
+			NEWS_STATUS: status
+		}
+		let where = {
+			_id: id,
+		}
+		return await NewsModel.edit(where, data);
 	}
 
 	/**资讯置顶排序设定 */
 	async sortNews(id, sort) {
-		this.AppError('此功能暂不开放，如有需要请加作者微信：cclinux0730');
+		sort = Number(sort)
+		let data = {
+			NEWS_HOME: sort
+		}
+		await NewsModel.edit(id, data);
 	}
 }
 
